@@ -212,6 +212,47 @@
   animation: float-up 2s ease-out forwards;
 }
 
+@keyframes petalFall {
+  0% {
+    transform: translateY(-10%) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0.85;
+  }
+}
+
+.animate-petal-fall {
+  animation: petalFall linear infinite;
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.5s ease-out forwards;
+}
+
 @keyframes breathe {
 
   0%,

@@ -66,6 +66,50 @@ const messages = [
     "I can already tell you’re going to be hard to forget ❤️",
 ];
 
+const girlfriendsDayMessages = [
+    "Happy Girlfriend's Day to the girl who turned Kenya and Canada into just a small detail instead of a dealbreaker 💜",
+    "Here's your virtual bouquet — every flower in it is a reminder of how much you mean to me 💐",
+    "Today's just an excuse, but honestly I'd celebrate you every single day if I could 🌹",
+    "No distance has ever stopped me from thinking you're the best thing that's happened to me this year 🌸",
+    "Happy Girlfriend's Day, my favorite person in every timezone 🌍💜",
+    "These flowers can't wilt, can't fade, and can't be stopped by any border — kind of like how I feel about you 🌷",
+    "You make being a girlfriend from thousands of miles away look effortless. Happy Girlfriend's Day 🥹💜",
+    "If I could hand you real flowers right now instead of emojis, I would've already run out the door 💐",
+];
+
+const giftMessages = [
+    "Your gift is a promise: one day there'll be no oceans between us, just us 💜",
+    "Inside this gift is every hug I owe you, saved up until Kenya and Canada finally meet 🫂",
+    "Surprise — it's a virtual kiss 😘 and my word that you're worth every mile.",
+    "This gift is simple: you, me, and every late-night call getting us closer to forever 💫",
+    "It's not much, but it's my whole heart, wrapped up and shipped straight to you 💌",
+    "Consider this your official title: Best Girlfriend, Any Timezone, Undefeated 🏆💜",
+];
+
+// falling flowers
+const FlowerRain = () => {
+    const petals = ["🌸", "🌷", "🌹", "🌺", "💐"];
+    return (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {Array.from({ length: 20 }).map((_, i) => (
+                <span
+                    key={i}
+                    className="absolute animate-petal-fall"
+                    style={{
+                        left: `${Math.random() * 100}%`,
+                        top: "-10%",
+                        fontSize: `${16 + Math.random() * 18}px`,
+                        animationDuration: `${5 + Math.random() * 5}s`,
+                        animationDelay: `${Math.random() * 4}s`,
+                    }}
+                >
+                    {petals[Math.floor(Math.random() * petals.length)]}
+                </span>
+            ))}
+        </div>
+    );
+};
+
 // floating hearts
 const Hearts = () => {
     return (
@@ -96,6 +140,12 @@ const Love = () => {
 
     const [clickCount, setClickCount] = useState(0);
     const [disabled, setDisabled] = useState(false);
+
+    // Girlfriend's Day celebration
+    const [celebrating, setCelebrating] = useState(false);
+    const [gfMessage, setGfMessage] = useState("");
+    const [giftOpened, setGiftOpened] = useState(false);
+    const [giftMessage, setGiftMessage] = useState("");
 
     // get today's date key
     const getTodayKey = () => {
@@ -178,6 +228,23 @@ const Love = () => {
         }
     };
 
+    const startCelebration = () => {
+        setGfMessage(
+            girlfriendsDayMessages[
+                Math.floor(Math.random() * girlfriendsDayMessages.length)
+            ]
+        );
+        setGiftOpened(false);
+        setCelebrating(true);
+    };
+
+    const openGift = () => {
+        setGiftMessage(
+            giftMessages[Math.floor(Math.random() * giftMessages.length)]
+        );
+        setGiftOpened(true);
+    };
+
     return (
         <div className="min-h-screen bg-romantic flex flex-col items-center justify-center px-6 relative overflow-hidden">
             {/* glow */}
@@ -226,6 +293,16 @@ const Love = () => {
                     {disabled ? "Come back tomorrow my Queen 💜" : "Give me love 💜"}
                 </button>
 
+                {/* girlfriend's day button */}
+                <button
+                    onClick={startCelebration}
+                    className="block mx-auto -mt-6 mb-10 px-8 py-4 text-lg font-semibold rounded-2xl transition-all duration-300
+                        bg-secondary/60 text-lilac border border-border glow-lilac
+                        hover:scale-105 active:scale-95"
+                >
+                    Happy Girlfriend&apos;s Day 💐
+                </button>
+
                 {/* message box */}
                 {visible && (
                     <div className="mt-4 p-6 rounded-2xl bg-secondary/50 backdrop-blur-md border border-border transition-all duration-300">
@@ -236,6 +313,52 @@ const Love = () => {
                     </div>
                 )}
             </div>
+
+            {/* girlfriend's day celebration overlay */}
+            {celebrating && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm px-6">
+                    <FlowerRain />
+
+                    <button
+                        onClick={() => setCelebrating(false)}
+                        aria-label="Close"
+                        className="absolute top-6 right-6 text-2xl text-lilac-soft hover:scale-110 transition-transform"
+                    >
+                        ✕
+                    </button>
+
+                    <div className="relative z-10 text-center max-w-md animate-pop-in">
+                        <div className="text-6xl mb-4 animate-float">💐</div>
+
+                        <h2 className="text-2xl font-semibold text-lilac mb-6">
+                            Happy Girlfriend&apos;s Day
+                        </h2>
+
+                        <div className="p-6 rounded-2xl bg-secondary/50 backdrop-blur-md border border-border mb-6">
+                            <p className="text-lg text-lilac-soft font-medium whitespace-pre-line">
+                                {gfMessage}
+                            </p>
+                        </div>
+
+                        {!giftOpened ? (
+                            <button
+                                onClick={openGift}
+                                className="px-8 py-4 text-lg font-semibold rounded-2xl transition-all duration-300
+                                    bg-primary text-primary-foreground glow-lilac
+                                    hover:scale-105 active:scale-95"
+                            >
+                                Tap to open your gift 🎁
+                            </button>
+                        ) : (
+                            <div className="p-6 rounded-2xl bg-secondary/50 backdrop-blur-md border border-border animate-pop-in">
+                                <p className="text-xl text-lilac-soft font-medium whitespace-pre-line">
+                                    {giftMessage}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
