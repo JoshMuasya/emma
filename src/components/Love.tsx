@@ -65,29 +65,91 @@ const messages = [
     "We've already come a long way from the friends we used to be. I'm curious about the people we'll become together 💫",
 ];
 
-const girlfriendsDayMessages = [
-    "Happy Girlfriend's Day to the girl I knew years ago and somehow get to love in a completely different way today 💜",
-    "We were friends before we were us, and honestly, that makes our story even more special ❤️",
-    "From the memories we made before Canada to the love we're building now, I'm grateful our story didn't end at friendship 🥹",
-    "Happy Girlfriend's Day to my favorite person across time zones, oceans, and an unreasonable number of kilometres 🌍💜",
-    "If I could be anywhere today, I'd choose wherever you are. Preferably close enough to steal a hug without asking 😏🫂",
-    "You knew me before this relationship had a name, and now you're the girl who makes me smile at my phone like a fool 😂❤️",
-    "Here's a virtual bouquet until I can give you real flowers and watch your face light up in person 💐",
-    "Happy Girlfriend's Day, love. Thank you for being part of my past, my present, and someone I'm excited to make more memories with 💕",
+const yearEndMessages = [
+    "Thank you for making this year one of the most wonderful chapters of my life 💜",
+    "Out of every moment this year, my favorite ones all had you in them ✨",
+    "This year you went from someone I knew years ago to someone I can't picture my life without 🥹",
+    "Thank you for every late-night call, every time-zone sacrifice, and every 'good morning' that made my day 🌍💜",
+    "Distance tried its best this year. You were better 😏❤️",
+    "Thank you for your patience, your laugh, your teasing, and for choosing me again and again 💕",
+    "If this year had a highlight reel, you'd be in every single clip 🎬💜",
+    "As this year ends, I just want you to know: I noticed everything you did, and I'm so grateful for you 🫶",
 ];
 
-const giftMessages = [
-    "A little gift for the girl who went from being part of my history to being part of my heart 💜",
-    "We've already shared memories I wouldn't trade for anything. Here's to the ones we haven't made yet 🫂❤️",
-    "Surprise! Your gift comes with one virtual kiss, unlimited teasing rights, and a boyfriend who misses you 😘",
-    "This gift can't replace a hug from me, but consider it a little reminder that you're loved all the way from Kenya to Canada 💌",
-    "We had years of friendship before this chapter. I can't wait to see what the next chapters of our story look like 📖💜",
-    "Official award: Best Girlfriend, Best Friend for Years, and the Biggest Threat to My Coding Productivity 🏆😂",
+const nextYearMessages = [
+    "Promise for 2027: more memories, more laughs, and fewer kilometres between us ✈️💜",
+    "Next year's goal: turning 'I wish you were here' into 'I'm glad you're here' 🫂",
+    "I can't wait to see what our story looks like this time next year 📖✨",
+    "2027 resolution: love you even more. (Honestly, I'm already ahead of schedule 😂❤️)",
 ];
 
-// falling flowers
-const FlowerRain = () => {
-    const petals = ["🌸", "🌷", "🌹", "🌺", "💐"];
+// live counter since April 15, 2026 (Toronto time)
+const START_WALL_TIME = Date.UTC(2026, 3, 15); // midnight, April 15 2026 on the Toronto clock
+
+const torontoFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Toronto",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+});
+
+// current Toronto wall-clock time expressed as a UTC timestamp, so DST changes don't skew the count
+const getTorontoWallTime = () => {
+    const parts = Object.fromEntries(
+        torontoFormatter.formatToParts(new Date()).map((p) => [p.type, p.value])
+    );
+    return Date.UTC(
+        Number(parts.year),
+        Number(parts.month) - 1,
+        Number(parts.day),
+        Number(parts.hour),
+        Number(parts.minute),
+        Number(parts.second)
+    );
+};
+
+const TogetherCounter = () => {
+    const [elapsed, setElapsed] = useState<number | null>(null);
+
+    useEffect(() => {
+        const tick = () =>
+            setElapsed(Math.max(0, getTorontoWallTime() - START_WALL_TIME));
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    if (elapsed === null) return null;
+
+    const totalSeconds = Math.floor(elapsed / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+
+    return (
+        <div className="mb-6">
+            <p className="text-3xl font-semibold text-lilac tabular-nums">
+                {days} days
+            </p>
+            <p className="text-sm text-lilac-soft tabular-nums mt-1">
+                {pad(hours)}h {pad(minutes)}m {pad(seconds)}s
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+                since April 15 · countless calls · 1 favorite person 💜
+            </p>
+        </div>
+    );
+};
+
+// falling stars & snow
+const StarRain = () => {
+    const petals = ["✨", "⭐", "❄️", "🌟", "💜"];
     return (
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
             {Array.from({ length: 20 }).map((_, i) => (
@@ -140,11 +202,11 @@ const Love = () => {
     const [clickCount, setClickCount] = useState(0);
     const [disabled, setDisabled] = useState(false);
 
-    // Girlfriend's Day celebration
+    // Year-end thank you
     const [celebrating, setCelebrating] = useState(false);
-    const [gfMessage, setGfMessage] = useState("");
-    const [giftOpened, setGiftOpened] = useState(false);
-    const [giftMessage, setGiftMessage] = useState("");
+    const [yearMessage, setYearMessage] = useState("");
+    const [letterOpened, setLetterOpened] = useState(false);
+    const [letterMessage, setLetterMessage] = useState("");
 
     // get today's date key
     const getTodayKey = () => {
@@ -228,20 +290,18 @@ const Love = () => {
     };
 
     const startCelebration = () => {
-        setGfMessage(
-            girlfriendsDayMessages[
-            Math.floor(Math.random() * girlfriendsDayMessages.length)
-            ]
+        setYearMessage(
+            yearEndMessages[Math.floor(Math.random() * yearEndMessages.length)]
         );
-        setGiftOpened(false);
+        setLetterOpened(false);
         setCelebrating(true);
     };
 
-    const openGift = () => {
-        setGiftMessage(
-            giftMessages[Math.floor(Math.random() * giftMessages.length)]
+    const openLetter = () => {
+        setLetterMessage(
+            nextYearMessages[Math.floor(Math.random() * nextYearMessages.length)]
         );
-        setGiftOpened(true);
+        setLetterOpened(true);
     };
 
     return (
@@ -292,14 +352,14 @@ const Love = () => {
                     {disabled ? "Come back tomorrow my Queen 💜" : "Give me love 💜"}
                 </button>
 
-                {/* girlfriend's day button */}
+                {/* year-end thank you button */}
                 <button
                     onClick={startCelebration}
                     className="block mx-auto -mt-6 mb-10 px-8 py-4 text-lg font-semibold rounded-2xl transition-all duration-300
                         bg-secondary/60 text-lilac border border-border glow-lilac
                         hover:scale-105 active:scale-95"
                 >
-                    Happy Girlfriend&apos;s Day 💐
+                    Thank you for 2026 ✨
                 </button>
 
                 {/* message box */}
@@ -313,10 +373,10 @@ const Love = () => {
                 )}
             </div>
 
-            {/* girlfriend's day celebration overlay */}
+            {/* year-end thank you overlay */}
             {celebrating && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm px-6">
-                    <FlowerRain />
+                    <StarRain />
 
                     <button
                         onClick={() => setCelebrating(false)}
@@ -327,31 +387,33 @@ const Love = () => {
                     </button>
 
                     <div className="relative z-10 text-center max-w-md animate-pop-in">
-                        <div className="text-6xl mb-4 animate-float">💐</div>
+                        <div className="text-6xl mb-4 animate-float">✨</div>
 
-                        <h2 className="text-2xl font-semibold text-lilac mb-6">
-                            Happy Girlfriend&apos;s Day
+                        <h2 className="text-2xl font-semibold text-lilac mb-2">
+                            Thank you for this year, my love
                         </h2>
+
+                        <TogetherCounter />
 
                         <div className="p-6 rounded-2xl bg-secondary/50 backdrop-blur-md border border-border mb-6">
                             <p className="text-lg text-lilac-soft font-medium whitespace-pre-line">
-                                {gfMessage}
+                                {yearMessage}
                             </p>
                         </div>
 
-                        {!giftOpened ? (
+                        {!letterOpened ? (
                             <button
-                                onClick={openGift}
+                                onClick={openLetter}
                                 className="px-8 py-4 text-lg font-semibold rounded-2xl transition-all duration-300
                                     bg-primary text-primary-foreground glow-lilac
                                     hover:scale-105 active:scale-95"
                             >
-                                Tap to open your gift 🎁
+                                A letter for next year 💌
                             </button>
                         ) : (
                             <div className="p-6 rounded-2xl bg-secondary/50 backdrop-blur-md border border-border animate-pop-in">
                                 <p className="text-xl text-lilac-soft font-medium whitespace-pre-line">
-                                    {giftMessage}
+                                    {letterMessage}
                                 </p>
                             </div>
                         )}
